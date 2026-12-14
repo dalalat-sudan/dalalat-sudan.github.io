@@ -749,7 +749,7 @@
 <div id="siteDataStatus" class="site-data-status" role="status" aria-live="polite"></div>
 <div class="feed-tools">
   <button type="button" id="refreshSiteAdsBtn">🔄 تحديث إعلانات المنصة</button>
-  <small>الإعلانات المعتمدة تتحدث من قاعدة البيانات؛ منشورات مجموعة فيسبوك تحتاج نقلها من لوحة الإدارة.</small>
+  <small>الإعلانات المعتمدة تتحدث تلقائياً من قاعدة البيانات. موجز الصفحة الرسمية مستقل عن مجموعة فيسبوك.</small>
 </div>
 <main class="ads-container" id="ads">
 <!-- سيتم تعبئتها فوراً بالإعلانات الافتراضية الشاملة والمحفوظة عبر الجافاسكربت لمنع أي فراغ -->
@@ -767,14 +767,17 @@
     <div class="fb-actions">
       <a href="https://www.facebook.com/166462697387889/" rel="noopener noreferrer" target="_blank">متابعة الصفحة ↗</a>
       <a href="https://www.facebook.com/groups/441375426275119/" rel="noopener noreferrer" target="_blank">دخول مجموعة الدلالة ↗</a>
-<button type="button" id="refreshFacebookFeedBtn" class="fb-refresh-btn">🔄 إعادة تحميل موجز الصفحة</button>
+<button type="button" id="refreshFacebookFeedBtn" class="fb-refresh-btn">🔄 تحديث موجز الصفحة</button>
     </div>
   </div>
   <div class="fb-feed-grid">
     <div class="fb-feed-panel">
       <h4>آخر منشورات الصفحة الرسمية</h4>
-      <p>يعرض هذا الإطار منشورات الصفحة العامة التي يسمح فيسبوك بتضمينها. لآخر المنشورات دون قيود التضمين، افتح الصفحة مباشرة.</p>
-      <div class="fb-disclosure">📌 عرض فيسبوك محدود تقنياً بعرض 500 بكسل، لكن بطاقات إعلانات دلالة تمتد بعرض الشاشة. إعادة التحميل لا تسحب منشورات المجموعة تلقائياً.</div>
+      <p>تُطلب المنشورات المتاحة من خادم الربط تلقائياً كل دقيقة أثناء فتح الموقع، مع عرض الأحدث أولاً. لا يشمل ذلك منشورات المجموعة.</p>
+      <div class="fb-disclosure">📌 البطاقات أدناه تعرض منشورات الصفحة الرسمية المتاحة من خادم الربط. إذا تعذر الاتصال، يبقى آخر موجز ناجح ظاهراً، ويمكن فتح الصفحة الأصلية.</div>
+      <div id="facebookPosts" class="fb-posts-list" aria-live="polite"><p class="fb-feed-note">جارٍ طلب منشورات الصفحة الرسمية...</p></div>
+      <div id="facebookApiStatus" class="fb-refresh-status" role="status" aria-live="polite"></div>
+      <details id="facebookEmbedFallback" open style="margin-top:14px"><summary style="cursor:pointer;font-weight:800;color:#1e40af">عرض الصفحة مباشرة عبر فيسبوك</summary>
       <div class="fb-page-embed">
         <iframe id="facebookPageFrame"
           title="آخر منشورات صفحة دلالة العربات والعقارات"
@@ -783,7 +786,7 @@
           allow="autoplay; clipboard-write; encrypted-media; picture-in-picture; web-share" loading="lazy"></iframe>
       </div>
 <div id="facebookFeedRefreshStatus" class="fb-refresh-status" role="status">عرض الصفحة يعتمد على صلاحيات التضمين لدى فيسبوك.</div>
-      <div id="facebookPosts" class="fb-posts-list" aria-live="polite"><p class="fb-feed-note">إذا لم يظهر منشور جديد داخل الإطار، افتح الصفحة الرسمية مباشرة. العرض الآلي الكامل يحتاج خدمة خادم آمنة وصلاحيات Meta، ولا يمكن إضافته من ملف HTML وحده.</p></div>
+      </details>
     </div>
     <div class="fb-group-panel">
       <div class="fb-group-icon">👥</div>
@@ -797,7 +800,8 @@
 
 <section class="featured-box" id="groupAdsSection" aria-label="إعلانات أعضاء مجموعة دلالة">
   <h3 style="color:#4527a0;margin:0 0 8px">👥 إعلانات أعضاء مجموعة دلالة</h3>
-  <p style="color:#64748b;margin:0 0 12px">الإعلانات المنقولة من المجموعة بعد موافقة أصحابها ومراجعة الإدارة. تظهر هنا فور حفظها في قاعدة بيانات المنصة، ولا يتم سحب منشورات المجموعة تلقائياً.</p>
+  <p style="color:#64748b;margin:0 0 12px">تتحدث الإعلانات المعتمدة هنا تلقائياً من قاعدة بيانات المنصة. لا يتيح فيسبوك جلب جميع منشورات المجموعة عبر واجهته الرسمية. يمكن للأعضاء إرسال الإعلان مباشرة من الموقع للمراجعة دون أن تنقله الإدارة من فيسبوك.</p>
+  <button class="btn-top-add" type="button" id="groupDirectAdBtn" style="margin-bottom:12px">＋ أرسل إعلانك مباشرة للمنصة</button>
   <div id="groupAdsList" class="ads-container" aria-live="polite"></div>
   <a href="https://www.facebook.com/groups/441375426275119/" target="_blank" rel="noopener noreferrer">فتح مجموعة دلالة على فيسبوك</a>
 </section>
@@ -1201,6 +1205,7 @@ text-decoration:none;font-weight:bold;">
   const adminModal = $('adminModal');
 
   $('openFormTopBtn')?.addEventListener('click', () => openModal(addAdModal));
+  $('groupDirectAdBtn')?.addEventListener('click', () => openModal(addAdModal));
   $('heroBannerAddBtn')?.addEventListener('click', () => openModal(addAdModal));
   $('heroBannerAddBtn2')?.addEventListener('click', () => openModal(addAdModal));
   $('navAddCenterBtn')?.addEventListener('click', () => openModal(addAdModal));
@@ -1337,34 +1342,75 @@ text-decoration:none;font-weight:bold;">
     });
   }
 
+  // DALALA_AUTO_FEED_V3: independent page-feed refresh; no group API claims.
+  let facebookFeedInFlight = false;
+  let facebookLastSuccess = 0;
+  let facebookLastRequest = 0;
+  let facebookSignature = null;
+  const feedTime = () => new Date().toLocaleTimeString('ar-SD', {hour:'2-digit',minute:'2-digit'});
   async function loadFacebookPosts() {
     const holder = $('facebookPosts');
-    if (!holder || !FACEBOOK_FEED_ENDPOINT) return;
+    const button = $('refreshFacebookFeedBtn');
+    const status = $('facebookApiStatus');
+    if (!holder || !FACEBOOK_FEED_ENDPOINT || facebookFeedInFlight) return;
+    facebookFeedInFlight = true;
+    facebookLastRequest = Date.now();
+    if (button) button.disabled = true;
+    if (status) status.textContent = 'جارٍ فحص موجز الصفحة...';
+    const controller = new AbortController();
+    const timeout = setTimeout(() => controller.abort(), 15000);
     try {
-      const response = await fetch(FACEBOOK_FEED_ENDPOINT, {cache:'no-store',headers:{Accept:'application/json'}});
+      const endpoint = new URL(FACEBOOK_FEED_ENDPOINT);
+      const response = await fetch(endpoint.href, {cache:'no-store',headers:{Accept:'application/json'},signal:controller.signal});
       if (!response.ok) throw new Error('Facebook feed HTTP ' + response.status);
       const payload = await response.json();
-      const posts = Array.isArray(payload) ? payload : payload.data;
-      if (!Array.isArray(posts)) throw new Error('Invalid Facebook feed');
-      holder.replaceChildren();
-      if (!posts.length) { holder.textContent = 'لا توجد منشورات عامة متاحة حالياً.'; return; }
-      posts.slice(0,10).forEach(post => {
-        const card = document.createElement('article');
-        card.className = 'fb-post-card';
-        const paragraph = document.createElement('p');
-        paragraph.textContent = post.message || 'منشور من صفحة دلالة السودان';
-        card.appendChild(paragraph);
-        const imageUrl = safeUrl(post.full_picture);
-        if (imageUrl) { const img = document.createElement('img'); img.src=imageUrl; img.loading='lazy'; img.alt='صورة منشور فيسبوك'; card.appendChild(img); }
-        const link = safeUrl(post.permalink_url);
-        if (link && new URL(link).hostname.match(/(^|\.)facebook\.com$/)) {
-          const anchor = document.createElement('a'); anchor.href=link; anchor.target='_blank'; anchor.rel='noopener noreferrer'; anchor.textContent='عرض المنشور على فيسبوك'; card.appendChild(anchor);
+      const posts = Array.isArray(payload) ? payload : payload?.data;
+      if (payload?.error || !Array.isArray(posts)) throw new Error('Invalid Facebook feed');
+      const seen = new Set();
+      const list = posts.filter(p => p && typeof p === 'object').sort((a,b) => (Date.parse(b.created_time)||0)-(Date.parse(a.created_time)||0)).filter(p => {
+        const key = p.id || p.permalink_url;
+        if (!key) return true;
+        if (seen.has(key)) return false;
+        seen.add(key); return true;
+      }).slice(0,30);
+      const signature = JSON.stringify(list.map(p => [p.id,p.message,p.created_time,p.full_picture,p.permalink_url]));
+      if (signature !== facebookSignature) {
+        const fragment = document.createDocumentFragment();
+        if (!list.length) {
+          const empty = document.createElement('p'); empty.className='fb-feed-note';
+          empty.textContent='لم يرجع خادم الربط منشورات متاحة حالياً. يمكنك فتح الصفحة الرسمية.';
+          fragment.appendChild(empty);
         }
-        holder.appendChild(card);
-      });
+        list.forEach(post => {
+          const card = document.createElement('article'); card.className='fb-post-card';
+          const date = formatDate(post.created_time);
+          if (date) { const small=document.createElement('small'); small.textContent='📅 '+date; card.appendChild(small); }
+          const paragraph = document.createElement('p');
+          paragraph.textContent=post.message || 'منشور من صفحة دلالة السودان'; card.appendChild(paragraph);
+          const imageUrl = safeUrl(post.full_picture);
+          if (imageUrl) { const img=document.createElement('img'); img.src=imageUrl; img.loading='lazy'; img.alt='صورة منشور فيسبوك'; img.addEventListener('error',()=>img.remove(),{once:true}); card.appendChild(img); }
+          const link=safeUrl(post.permalink_url);
+          if (link && /(^|\.)facebook\.com$/.test(new URL(link).hostname)) {
+            const anchor=document.createElement('a'); anchor.href=link; anchor.target='_blank'; anchor.rel='noopener noreferrer'; anchor.textContent='عرض المنشور على فيسبوك'; card.appendChild(anchor);
+          }
+          fragment.appendChild(card);
+        });
+        holder.replaceChildren(fragment);
+        facebookSignature = signature;
+      }
+      if (!facebookLastSuccess && list.length && $('facebookEmbedFallback')) $('facebookEmbedFallback').open=false;
+      facebookLastSuccess = Date.now();
+      if (status) status.textContent='آخر اتصال ناجح بالخادم: '+feedTime()+' — '+list.length+' منشوراً متاحاً (الحداثة حسب بيانات الخادم).';
     } catch(error) {
       console.error('Facebook feed:',error);
-      holder.textContent='تعذر تحميل المنشورات تلقائياً. استخدم رابط الصفحة الرسمية أعلاه.';
+      if (!facebookLastSuccess) {
+        holder.textContent='تعذر تحميل موجز الصفحة من خادم الربط. يمكنك استخدام عرض فيسبوك أو الرابط المباشر.';
+        if ($('facebookEmbedFallback')) $('facebookEmbedFallback').open=true;
+      }
+      if (status) status.textContent=facebookLastSuccess ? 'تعذر الاتصال الآن؛ المعروض آخر موجز ناجح من الساعة '+new Date(facebookLastSuccess).toLocaleTimeString('ar-SD',{hour:'2-digit',minute:'2-digit'})+'، ستتم إعادة المحاولة تلقائياً.' : 'خادم الربط غير متاح الآن؛ ستتم إعادة المحاولة تلقائياً.';
+    } finally {
+      clearTimeout(timeout); facebookFeedInFlight=false;
+      if (button) button.disabled=false;
     }
   }
 
@@ -1383,7 +1429,7 @@ text-decoration:none;font-weight:bold;">
     if (!holder) return;
     holder.replaceChildren();
     const items = publishedAds.filter(ad => ad.source === 'facebook_group').sort((a,b) => (b.createdAt?.seconds||0)-(a.createdAt?.seconds||0));
-    if (!items.length) { holder.innerHTML='<div class="empty-state">لا توجد إعلانات مجموعة معتمدة بعد. يمكن للإدارة نقل الإعلانات من لوحة الإدارة.</div>'; return; }
+    if (!items.length) { holder.innerHTML='<div class="empty-state">لا توجد إعلانات من المجموعة محفوظة ومعتمدة حالياً. يمكن للأعضاء إرسال إعلاناتهم عبر زر الإرسال أعلاه.</div>'; return; }
     items.forEach(ad => {
       const article=document.createElement('article'); article.className='ad-card';
       const body=document.createElement('div'); body.className='ad-info';
@@ -1728,9 +1774,12 @@ text-decoration:none;font-weight:bold;">
 
 
   // طلب بيانات المنصة من الخادم؛ التحديث المستمر الطبيعي يعمل أيضاً عبر onSnapshot.
-  async function refreshSiteAds() {
+  let siteRefreshInFlight = false;
+  async function refreshSiteAds(manual = false) {
+    if (siteRefreshInFlight) return;
     const button = $('refreshSiteAdsBtn');
-    if (!db) return toast('قاعدة بيانات الموقع غير متاحة حالياً.','⚠️');
+    if (!db) { if (manual) toast('قاعدة بيانات الموقع غير متاحة حالياً.','⚠️'); return; }
+    siteRefreshInFlight = true;
     if (button) {button.disabled=true;button.textContent='⏳ جارٍ تحديث الإعلانات...';}
     try {
       const [adSnap, promoSnap] = await Promise.all([
@@ -1743,16 +1792,17 @@ text-decoration:none;font-weight:bold;">
         .sort((a,b)=>(b.createdAt?.seconds||0)-(a.createdAt?.seconds||0));
       renderAds();renderPromos();
       setMessage('siteDataStatus','إعلانات منشورة: '+publishedAds.length+' — آخر فحص للخادم: '+new Date().toLocaleTimeString('ar-SD',{hour:'2-digit',minute:'2-digit'}));
-      toast('تم فحص الإعلانات والدعايات المنشورة في قاعدة بيانات المنصة.','🔄');
+      if (manual) toast('تم فحص الإعلانات والدعايات المنشورة في قاعدة بيانات المنصة.','🔄');
     } catch (error) {
       console.error('Site refresh:', error);
       setMessage('siteDataStatus','تعذر التحديث من الخادم. تحقق من الاتصال أو صلاحيات Firestore.',true);
-      toast('تعذر تحديث إعلانات المنصة من الخادم.','⚠️');
+      if (manual) toast('تعذر تحديث إعلانات المنصة من الخادم.','⚠️');
     } finally {
+      siteRefreshInFlight = false;
       if (button) {button.disabled=false;button.textContent='🔄 تحديث إعلانات المنصة';}
     }
   }
-  $('refreshSiteAdsBtn')?.addEventListener('click', refreshSiteAds);
+  $('refreshSiteAdsBtn')?.addEventListener('click', () => refreshSiteAds(true));
   // DALA_FACEBOOK_FIX_V2 — إعادة تحميل تضمين PAGE فقط؛ ليست صلاحية لجلب منشورات المجموعة.
   let facebookLastFrameWidth = 0;
   let facebookLastFrameRequest = 0;
@@ -1783,29 +1833,37 @@ text-decoration:none;font-weight:bold;">
     refreshFacebookFrame(true);
     $('facebookPageFrame')?.addEventListener('load', function() {
       const info = $('facebookFeedRefreshStatus');
-      if (info) info.textContent = 'اكتمل تحميل إطار فيسبوك. قد تختلف المنشورات الظاهرة بحسب إعدادات الصفحة وفيسبوك.';
+      if (info) info.textContent = 'اكتمل تحميل إطار فيسبوك. المنشورات الظاهرة يحددها فيسبوك.';
     });
     $('refreshFacebookFeedBtn')?.addEventListener('click', function() {
-      refreshFacebookFrame(true);
-      if (FACEBOOK_FEED_ENDPOINT) loadFacebookPosts();
-      toast('أعدنا طلب موجز الصفحة؛ فيسبوك هو الذي يحدد المنشورات الظاهرة.', '🔄');
+      loadFacebookPosts();
+      if ($('facebookEmbedFallback')?.open) refreshFacebookFrame(true);
     });
     window.addEventListener('resize', function() {
       clearTimeout(facebookResizeDebounce);
-      facebookResizeDebounce = setTimeout(function(){ refreshFacebookFrame(false); }, 300);
+      facebookResizeDebounce = setTimeout(function(){ if ($('facebookEmbedFallback')?.open) refreshFacebookFrame(false); }, 300);
+    });
+    $('facebookEmbedFallback')?.addEventListener('toggle', function(){
+      if (this.open && Date.now()-facebookLastFrameRequest>600000) refreshFacebookFrame(true);
     });
     document.addEventListener('visibilitychange', function(){
-      if (!document.hidden && Date.now() - facebookLastFrameRequest > 600000) refreshFacebookFrame(true);
+      if (document.hidden) return;
+      if (Date.now()-facebookLastRequest>=30000) loadFacebookPosts();
+      if ($('facebookEmbedFallback')?.open && Date.now()-facebookLastFrameRequest>600000) refreshFacebookFrame(true);
+      refreshSiteAds();
     });
+    window.addEventListener('online', function(){
+      loadFacebookPosts();
+      refreshSiteAds();
+    });
+    // Poll even when the feed is below the viewport; browsers may pause hidden tabs.
     window.setInterval(function(){
-      const section = $('facebookIntegration');
-      if (!section || document.hidden) return;
-      const rect = section.getBoundingClientRect();
-      if (rect.bottom > 0 && rect.top < window.innerHeight) {
-        refreshFacebookFrame(true);
-        if (FACEBOOK_FEED_ENDPOINT) loadFacebookPosts();
-      }
-    }, 600000);
+      if (!document.hidden) loadFacebookPosts();
+    }, 60000);
+    // Firestore onSnapshot already supplies live updates; retry server reads periodically.
+    window.setInterval(function(){
+      if (!document.hidden && navigator.onLine !== false) refreshSiteAds();
+    }, 300000);
   }
 
   subscribePublicData();
