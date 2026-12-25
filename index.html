@@ -1685,10 +1685,13 @@ text-decoration:none;font-weight:bold;">
       }
       submit.textContent = 'جارٍ نشر الإعلان...';
       // Public create only; update/delete remain admin-only in Firestore rules.
-      await db.collection('ads').add({
+      const savedAd = await db.collection('ads').add({
         ...data, status:'published', media,
         createdAt:firebase.firestore.FieldValue.serverTimestamp()
       });
+      const confirmed = await savedAd.get({source:'server'});
+      if (!confirmed.exists || confirmed.data().status !== 'published') throw new Error('لم يتم تأكيد النشر من الخادم');
+      publishedAds = [{id:confirmed.id,...confirmed.data()}, ...publishedAds.filter(ad => ad.id !== confirmed.id)];
       $('newAdForm').reset(); $('adMediaPreview')?.replaceChildren();
       closeModal(addAdModal);
       activeCategory = ''; searchTerm = '';
@@ -1697,7 +1700,7 @@ text-decoration:none;font-weight:bold;">
       toast('تم نشر إعلانك بنجاح لجميع زوار الموقع.', '✅');
     } catch (error) {
       console.error('Ad submission:', error);
-      toast(error.code === 'permission-denied' ? 'لم يتم النشر: تحتاج الإدارة إلى تحديث قواعد Firestore.' : 'تعذر النشر أو رفع الملفات. بياناتك باقية؛ حاول مجدداً.', '⚠️');
+      toast(error.code === 'permission-denied' ? 'لم يتم النشر: تحتاج الإدارة إلى تحديث قواعد Firestore.' : 'تعذر تأكيد النشر: ' + (error.message || 'تحقق من الاتصال') + ' — تحقق من الإعلانات قبل إعادة المحاولة.', '⚠️');
     } finally {
       submit.disabled = false; submit.textContent = '⚡ انشر إعلانك الآن';
     }
